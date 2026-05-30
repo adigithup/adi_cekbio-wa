@@ -1,4 +1,5 @@
-<%- include('layout', { body: `
+<%- include('layout', {
+  body: `
 <div class="page-header">
   <h2><i class="fas fa-tachometer-alt"></i> Dashboard</h2>
   <span class="page-subtitle">Selamat datang, ${user.username}</span>
@@ -13,6 +14,7 @@
       <div class="stat-sub">${stats.premiumUsers} premium</div>
     </div>
   </div>
+
   <div class="stat-card">
     <div class="stat-icon green"><i class="fab fa-whatsapp"></i></div>
     <div class="stat-info">
@@ -21,82 +23,50 @@
       <div class="stat-sub">${stats.totalSessions} total</div>
     </div>
   </div>
-  <div class="stat-card">
-    <div class="stat-icon blue"><i class="fas fa-search"></i></div>
-    <div class="stat-info">
-      <div class="stat-value">${stats.totalChecks}</div>
-      <div class="stat-label">Total Pengecekan</div>
-      <div class="stat-sub">${stats.todayChecks} hari ini</div>
-    </div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-icon orange"><i class="fas fa-gavel"></i></div>
-    <div class="stat-info">
-      <div class="stat-value">${stats.totalBanding}</div>
-      <div class="stat-label">Total Banding</div>
-      <div class="stat-sub">Pengajuan terkirim</div>
-    </div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-icon teal"><i class="fas fa-check-circle"></i></div>
-    <div class="stat-info">
-      <div class="stat-value">${stats.totalRegistered}</div>
-      <div class="stat-label">Nomor Aktif</div>
-      <div class="stat-sub">Terdaftar WA</div>
-    </div>
-  </div>
-  <div class="stat-card">
-    <div class="stat-icon gray"><i class="fas fa-times-circle"></i></div>
-    <div class="stat-info">
-      <div class="stat-value">${stats.totalNotReg}</div>
-      <div class="stat-label">Tidak Terdaftar</div>
-      <div class="stat-sub">Tidak ada WA</div>
-    </div>
-  </div>
 </div>
 
 <div class="dashboard-grid">
   <div class="card">
     <div class="card-header"><i class="fas fa-history"></i> History Terbaru</div>
     <div class="card-body">
-      <% if (recentHistory.length === 0) { %>
-        <div class="empty-state"><i class="fas fa-inbox"></i><p>Belum ada history</p></div>
-      <% } else { %>
+      ${
+        recentHistory.length === 0
+          ? `<div class="empty-state"><i class="fas fa-inbox"></i><p>Belum ada history</p></div>`
+          : `
         <table class="data-table">
-          <thead><tr><th>Tipe</th><th>Total</th><th>Terdaftar</th><th>Waktu</th></tr></thead>
-          <tbody>
-          <% recentHistory.forEach(h => { %>
+          <thead>
             <tr>
-              <td><span class="badge badge-<%= h.type %>"><%= h.type.toUpperCase() %></span></td>
-              <td>${h.numbers_count}</td>
-              <td>${h.registered_count || 0}</td>
-              <td class="time-cell">${new Date(h.created_at).toLocaleString('id-ID')}</td>
+              <th>Tipe</th>
+              <th>Total</th>
+              <th>Terdaftar</th>
+              <th>Waktu</th>
             </tr>
-          <% }) %>
+          </thead>
+          <tbody>
+            ${recentHistory
+              .map(h => `
+                <tr>
+                  <td><span class="badge badge-${h.type}">${h.type.toUpperCase()}</span></td>
+                  <td>${h.numbers_count}</td>
+                  <td>${h.registered_count || 0}</td>
+                  <td class="time-cell">${new Date(h.created_at).toLocaleString('id-ID')}</td>
+                </tr>
+              `)
+              .join('')}
           </tbody>
         </table>
-      <% } %>
+      `
+      }
     </div>
-    <div class="card-footer"><a href="/dashboard/history" class="btn btn-sm">Lihat Semua</a></div>
-  </div>
-
-  <div class="card">
-    <div class="card-header"><i class="fas fa-chart-bar"></i> Statistik Pengecekan</div>
-    <div class="card-body">
-      <div class="check-stats">
-        <% const types = ['bio','registered','repe','meta','banding']; %>
-        <% const icons = {bio:'id-card',registered:'phone-alt',repe:'hashtag',meta:'meta',banding:'gavel'}; %>
-        <% types.forEach(t => { %>
-          <div class="check-stat-row">
-            <span class="check-type-label"><i class="fas fa-<%= icons[t] || 'circle' %>"></i> <%= t.toUpperCase() %></span>
-            <div class="check-bar-wrap">
-              <div class="check-bar" style="width:<%= Math.min(100, ((stats.checksByType[t]||0) / Math.max(1,stats.totalChecks)) * 100) %>%"></div>
-            </div>
-            <span class="check-count"><%= stats.checksByType[t] || 0 %></span>
-          </div>
-        <% }) %>
-      </div>
+    <div class="card-footer">
+      <a href="/dashboard/history" class="btn btn-sm">Lihat Semua</a>
     </div>
   </div>
 </div>
-`, activePage: 'dashboard', title: title, user: user, success: success, error: error }) %>
+  `,
+  activePage: 'dashboard',
+  title: title,
+  user: user,
+  success: success,
+  error: error
+}) %>
