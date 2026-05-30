@@ -1,0 +1,79 @@
+<%- include('layout', { body: `
+<div class="page-header">
+  <h2><i class="fab fa-whatsapp"></i> WhatsApp Sessions</h2>
+  <button class="btn btn-primary" onclick="showModal('modal-create')"><i class="fas fa-plus"></i> Tambah Session</button>
+</div>
+
+<div class="sessions-grid">
+  <% if (sessions.length === 0) { %>
+    <div class="empty-state card"><i class="fab fa-whatsapp fa-3x"></i><p>Belum ada session. Tambahkan session WhatsApp untuk mulai.</p></div>
+  <% } %>
+  <% sessions.forEach(s => { %>
+    <div class="session-card" id="sess-${s.id}">
+      <div class="session-header">
+        <div class="session-status-dot ${s.status === 'connected' ? 'connected' : s.status === 'connecting' ? 'connecting' : 'disconnected'}"></div>
+        <span class="session-name">${s.name}</span>
+        <span class="badge badge-status-${s.status}">${s.status}</span>
+      </div>
+      <div class="session-body">
+        <div class="session-info">
+          <span><i class="fas fa-phone"></i> ${s.phone_number || 'Belum terhubung'}</span>
+          <span><i class="fas fa-clock"></i> ${new Date(s.created_at).toLocaleDateString('id-ID')}</span>
+        </div>
+        <% if (s.status === 'qr_pending' || s.status === 'connecting') { %>
+          <div class="qr-section" id="qr-${s.id}">
+            <div class="qr-loading"><i class="fas fa-spinner fa-spin"></i> Menunggu QR Code...</div>
+          </div>
+        <% } %>
+      </div>
+      <div class="session-actions">
+        <% if (s.status !== 'connected') { %>
+          <button class="btn btn-sm btn-success" onclick="loadQR('${s.id}')"><i class="fas fa-qrcode"></i> QR</button>
+          <form method="POST" action="/whatsapp/${s.id}/reconnect" style="display:inline">
+            <button class="btn btn-sm btn-warning" type="submit"><i class="fas fa-redo"></i> Reconnect</button>
+          </form>
+        <% } %>
+        <form method="POST" action="/whatsapp/${s.id}/delete" onsubmit="return confirm('Hapus session ${s.name}?')">
+          <button class="btn btn-sm btn-danger" type="submit"><i class="fas fa-trash"></i> Hapus</button>
+        </form>
+      </div>
+    </div>
+  <% }) %>
+</div>
+
+<!-- Modal Tambah Session -->
+<div class="modal" id="modal-create">
+  <div class="modal-overlay" onclick="closeModal('modal-create')"></div>
+  <div class="modal-box">
+    <div class="modal-header">
+      <h3><i class="fab fa-whatsapp"></i> Tambah Session</h3>
+      <button onclick="closeModal('modal-create')"><i class="fas fa-times"></i></button>
+    </div>
+    <form method="POST" action="/whatsapp/create">
+      <div class="form-group">
+        <label>Nama Session</label>
+        <input type="text" name="name" placeholder="contoh: Session 1" required>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('modal-create')">Batal</button>
+        <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Buat Session</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal QR -->
+<div class="modal" id="modal-qr">
+  <div class="modal-overlay" onclick="closeModal('modal-qr')"></div>
+  <div class="modal-box modal-qr-box">
+    <div class="modal-header">
+      <h3><i class="fas fa-qrcode"></i> Scan QR Code</h3>
+      <button onclick="closeModal('modal-qr')"><i class="fas fa-times"></i></button>
+    </div>
+    <div class="modal-body text-center">
+      <div id="qr-display"><div class="qr-loading"><i class="fas fa-spinner fa-spin fa-2x"></i><p>Memuat QR...</p></div></div>
+      <p class="qr-hint">Buka WhatsApp &rarr; Perangkat Tertaut &rarr; Scan QR</p>
+    </div>
+  </div>
+</div>
+`, activePage: 'whatsapp', title: title, user: user, success: success, error: error }) %>

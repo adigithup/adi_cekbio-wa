@@ -1,0 +1,64 @@
+<%- include('layout', { body: `
+<div class="page-header">
+  <h2><i class="fas fa-cog"></i> Settings</h2>
+</div>
+<div class="settings-grid">
+  <div class="card">
+    <div class="card-header"><i class="fas fa-sliders-h"></i> Konfigurasi Sistem</div>
+    <div class="card-body">
+      <form id="settings-form">
+        <div class="form-group">
+          <label>Delay Cek Nomor (ms)</label>
+          <input type="number" id="check_delay" value="${settings.check_delay || 1000}" min="500">
+        </div>
+        <div class="form-group">
+          <label>Cooldown User (ms)</label>
+          <input type="number" id="cooldown_duration" value="${settings.cooldown_duration || 60000}">
+        </div>
+        <div class="form-group">
+          <label>Max Reconnect WhatsApp</label>
+          <input type="number" id="max_reconnect" value="${settings.max_reconnect_attempts || 5}" min="1" max="20">
+        </div>
+        <div class="form-group toggle-group">
+          <label>Auto Backup Data</label>
+          <label class="toggle"><input type="checkbox" id="auto_backup" ${settings.auto_backup ? 'checked' : ''}><span class="toggle-slider"></span></label>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="saveSettings()"><i class="fas fa-save"></i> Simpan</button>
+      </form>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-header"><i class="fas fa-file-alt"></i> Template Banding
+      <button class="btn btn-sm btn-primary" onclick="showModal('modal-add-tpl')"><i class="fas fa-plus"></i></button>
+    </div>
+    <div class="card-body">
+      <% if (templates && templates.length > 0) { %>
+        <% templates.forEach(t => { %>
+          <div class="template-item">
+            <div class="template-name">${t.name}</div>
+            <div class="template-preview">${t.content.substring(0, 80)}...</div>
+            <button class="btn btn-xs btn-danger" onclick="deleteTemplate(${t.id})"><i class="fas fa-trash"></i></button>
+          </div>
+        <% }) %>
+      <% } else { %>
+        <div class="empty-state"><i class="fas fa-file-alt"></i><p>Belum ada template</p></div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="modal-add-tpl">
+  <div class="modal-overlay" onclick="closeModal('modal-add-tpl')"></div>
+  <div class="modal-box">
+    <div class="modal-header"><h3>Tambah Template</h3><button onclick="closeModal('modal-add-tpl')"><i class="fas fa-times"></i></button></div>
+    <div class="modal-body">
+      <div class="form-group"><label>Nama Template</label><input type="text" id="tpl-name" placeholder="Nama template"></div>
+      <div class="form-group"><label>Isi Template</label><textarea id="tpl-content" rows="5" placeholder="Gunakan {NUMBER} dan {NAME}"></textarea></div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-secondary" onclick="closeModal('modal-add-tpl')">Batal</button>
+      <button class="btn btn-primary" onclick="addTemplate()">Simpan</button>
+    </div>
+  </div>
+</div>
+`, activePage: 'settings', title: title, user: user, settings: settings, templates: templates, success: success, error: error }) %>

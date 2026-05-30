@@ -1,0 +1,60 @@
+<%- include('layout', { body: `
+<div class="page-header">
+  <h2><i class="fas fa-gavel"></i> Banding WhatsApp</h2>
+</div>
+<div class="checker-layout">
+  <div class="card checker-form-card">
+    <div class="card-header">Form Banding</div>
+    <div class="card-body">
+      <form method="POST" action="/banding/send">
+        <div class="form-group">
+          <label>Session WhatsApp</label>
+          <select name="session_id" required>
+            <option value="">-- Pilih Session --</option>
+            <% sessions.forEach(s => { %><option value="${s.id}">${s.name}</option><% }) %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Template Banding</label>
+          <select name="template_id" required>
+            <option value="">-- Pilih Template --</option>
+            <% templates.forEach(t => { %><option value="${t.id}">${t.name}</option><% }) %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Nomor yang Di-Banding (satu per baris)</label>
+          <textarea name="numbers_text" rows="8" placeholder="628123456789\n..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Delay Antar Pengiriman (ms)</label>
+          <input type="number" name="delay_ms" value="2000" min="500">
+        </div>
+        <button type="submit" class="btn btn-primary btn-full"><i class="fas fa-paper-plane"></i> Kirim Banding</button>
+      </form>
+    </div>
+  </div>
+  <% if (results) { %>
+  <div class="card results-card">
+    <div class="card-header"><i class="fas fa-list"></i> Hasil Banding</div>
+    <div class="stats-summary">
+      <span class="stat-pill total">Total: ${stats.total}</span>
+      <span class="stat-pill registered">Terkirim: ${stats.sent}</span>
+      <span class="stat-pill not-reg">Gagal: ${stats.failed}</span>
+    </div>
+    <div class="card-body table-responsive">
+      <table class="data-table">
+        <thead><tr><th>No</th><th>Nomor</th><th>Status</th></tr></thead>
+        <tbody>
+        <% results.forEach((r,i) => { %>
+          <tr>
+            <td>${i+1}</td><td class="mono">${r.number}</td>
+            <td><span class="badge ${r.status === 'terkirim' ? 'badge-success' : 'badge-danger'}">${r.status.toUpperCase()}</span></td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <% } %>
+</div>
+`, activePage: 'banding', title: title, user: user, success: success, error: error }) %>

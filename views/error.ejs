@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title><%= title %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+<body class="dark-theme auth-page">
+<div class="auth-bg">
+  <div class="auth-container">
+    <div class="auth-card text-center">
+      <div class="auth-logo" style="color:var(--red)"><i class="fas fa-exclamation-triangle fa-3x"></i></div>
+      <h1 style="margin:1rem 0"><%= title %></h1>
+      <p style="color:var(--text-muted)"><%= message %></p>
+      <a href="/dashboard" class="btn btn-primary" style="margin-top:1.5rem"><i class="fas fa-home"></i> Kembali</a>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<%- include('layout', { body: `
+<div class="page-header">
+  <h2><i class="fas fa-id-card"></i> Cek Bio WhatsApp</h2>
+</div>
+
+<div class="checker-layout">
+  <div class="card checker-form-card">
+    <div class="card-header">Input Nomor</div>
+    <div class="card-body">
+      <form method="POST" action="/checker/bio" enctype="multipart/form-data" id="check-form">
+        <div class="form-group">
+          <label>Session WhatsApp</label>
+          <select name="session_id" required>
+            <option value="">-- Pilih Session --</option>
+            <% sessions.forEach(s => { %>
+              <option value="${s.id}">${s.name} (${s.phone_number || 'tidak terhubung'})</option>
+            <% }) %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Input Nomor (satu per baris)</label>
+          <textarea name="numbers_text" rows="8" placeholder="628123456789\n628987654321\n..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Atau Upload File (TXT/CSV/XLSX)</label>
+          <input type="file" name="file" accept=".txt,.csv,.xlsx,.xls">
+        </div>
+        <button type="submit" class="btn btn-primary btn-full" id="submit-btn">
+          <i class="fas fa-search"></i> Mulai Cek Bio
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <% if (results) { %>
+  <div class="card results-card">
+    <div class="card-header">
+      <i class="fas fa-list"></i> Hasil Pengecekan
+      <% if (typeof historyId !== 'undefined') { %>
+        <div class="export-btns">
+          <a href="/checker/export/${historyId}/txt" class="btn btn-sm">TXT</a>
+          <a href="/checker/export/${historyId}/csv" class="btn btn-sm">CSV</a>
+          <a href="/checker/export/${historyId}/xlsx" class="btn btn-sm">XLSX</a>
+        </div>
+      <% } %>
+    </div>
+    <div class="stats-summary">
+      <span class="stat-pill total"><i class="fas fa-list"></i> Total: ${stats.total}</span>
+      <span class="stat-pill registered"><i class="fas fa-check"></i> Terdaftar: ${stats.registered}</span>
+      <span class="stat-pill not-reg"><i class="fas fa-times"></i> Tidak: ${stats.notReg}</span>
+      <span class="stat-pill bio"><i class="fas fa-id-card"></i> Punya Bio: ${stats.withBio}</span>
+    </div>
+    <div class="card-body table-responsive">
+      <table class="data-table">
+        <thead>
+          <tr><th>No</th><th>Nomor</th><th>Status</th><th>Bio</th><th>Bisnis</th><th>Anti Jam %</th></tr>
+        </thead>
+        <tbody>
+        <% results.forEach((r, i) => { %>
+          <tr class="${r.registered ? '' : 'row-inactive'}">
+            <td>${i+1}</td>
+            <td class="mono">${r.number}</td>
+            <td><span class="badge ${r.registered ? 'badge-success' : 'badge-danger'}">${r.registered ? 'AKTIF' : 'TIDAK'}</span></td>
+            <td class="bio-cell">${r.bio || '-'}</td>
+            <td><span class="${r.isBusiness ? 'badge badge-warning' : ''}">${r.isBusiness ? 'BISNIS' : '-'}</span></td>
+            <td><div class="percent-bar"><div class="percent-fill" style="width:${r.antiJamPercentage||0}%"></div><span>${r.antiJamPercentage||0}%</span></div></td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <% } %>
+</div>
+`, activePage: 'cekbio', title: title, user: user, success: success, error: error }) %>

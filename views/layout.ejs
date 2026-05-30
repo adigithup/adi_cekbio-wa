@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title><%= title || 'ADI FIX MERAH WEBSET' %></title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+  <script src="https://cdn.socket.io/4.6.2/socket.io.min.js"></script>
+  <%- typeof extraHead !== 'undefined' ? extraHead : '' %>
+</head>
+<body class="dark-theme">
+
+<div class="app-wrapper">
+  <!-- Sidebar -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <span class="brand-icon"><i class="fa-brands fa-whatsapp"></i></span>
+        <div class="brand-text">
+          <span class="brand-name">ADI FIX MERAH</span>
+          <span class="brand-version">WEBSET V12</span>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <div class="nav-section">
+        <span class="nav-label">UTAMA</span>
+        <a href="/dashboard" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'dashboard' ? 'active' : '' %>">
+          <i class="fas fa-tachometer-alt"></i><span>Dashboard</span>
+        </a>
+        <a href="/whatsapp" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'whatsapp' ? 'active' : '' %>">
+          <i class="fab fa-whatsapp"></i><span>WhatsApp Sessions</span>
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <span class="nav-label">CEK NOMOR</span>
+        <a href="/checker/bio" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'cekbio' ? 'active' : '' %>">
+          <i class="fas fa-id-card"></i><span>Cek Bio</span>
+        </a>
+        <a href="/checker/nomor" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'ceknomor' ? 'active' : '' %>">
+          <i class="fas fa-phone-alt"></i><span>Cek Nomor</span>
+        </a>
+        <a href="/checker/repe" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'cekrepe' ? 'active' : '' %>">
+          <i class="fas fa-hashtag"></i><span>Cek Repe</span>
+        </a>
+        <a href="/checker/meta" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'cekmeta' ? 'active' : '' %>">
+          <i class="fab fa-meta"></i><span>Cek Meta</span>
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <span class="nav-label">AKSI</span>
+        <a href="/banding" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'banding' ? 'active' : '' %>">
+          <i class="fas fa-gavel"></i><span>Banding</span>
+        </a>
+        <a href="/dashboard/history" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'history' ? 'active' : '' %>">
+          <i class="fas fa-history"></i><span>History</span>
+        </a>
+      </div>
+
+      <div class="nav-section">
+        <span class="nav-label">AKUN</span>
+        <a href="/profile" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'profile' ? 'active' : '' %>">
+          <i class="fas fa-user-circle"></i><span>Profil</span>
+        </a>
+        <% if (user && user.role === 'admin') { %>
+        <a href="/settings" class="nav-item <%= typeof activePage !== 'undefined' && activePage === 'settings' ? 'active' : '' %>">
+          <i class="fas fa-cog"></i><span>Settings</span>
+        </a>
+        <% } %>
+        <a href="/logout" class="nav-item nav-logout">
+          <i class="fas fa-sign-out-alt"></i><span>Logout</span>
+        </a>
+      </div>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="user-badge">
+        <div class="user-avatar"><%= user ? user.username[0].toUpperCase() : '?' %></div>
+        <div class="user-info">
+          <span class="user-name"><%= user ? user.username : '' %></span>
+          <span class="user-role badge-<%= user ? user.role : 'user' %>"><%= user ? user.role.toUpperCase() : '' %></span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="main-content">
+    <div class="topbar">
+      <button class="sidebar-toggle" onclick="toggleSidebar()"><i class="fas fa-bars"></i></button>
+      <div class="topbar-title"><%= title || '' %></div>
+      <div class="topbar-right">
+        <span class="status-dot connected"></span>
+        <span class="topbar-user"><%= user ? user.username : '' %></span>
+      </div>
+    </div>
+
+    <div class="page-content">
+      <% if (typeof success !== 'undefined' && success && success.length > 0) { %>
+        <div class="alert alert-success"><i class="fas fa-check-circle"></i> <%= success %></div>
+      <% } %>
+      <% if (typeof error !== 'undefined' && error && error.length > 0) { %>
+        <div class="alert alert-error"><i class="fas fa-exclamation-circle"></i> <%= error %></div>
+      <% } %>
+
+      <%- body %>
+    </div>
+  </main>
+</div>
+
+<script src="/js/dashboard.js"></script>
+<script>
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('collapsed');
+  document.querySelector('.main-content').classList.toggle('expanded');
+}
+</script>
+<%- typeof extraScript !== 'undefined' ? extraScript : '' %>
+</body>
+</html>

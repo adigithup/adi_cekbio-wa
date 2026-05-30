@@ -1,0 +1,51 @@
+<%- include('layout', { body: `
+<div class="page-header">
+  <h2><i class="fas fa-history"></i> History</h2>
+</div>
+<div class="card">
+  <div class="card-header">
+    <form method="GET" class="filter-form">
+      <select name="type" onchange="this.form.submit()">
+        <option value="">Semua Tipe</option>
+        <% ['bio','registered','repe','meta','banding'].forEach(t => { %>
+          <option value="${t}" ${selectedType === t ? 'selected' : ''}>${t.toUpperCase()}</option>
+        <% }) %>
+      </select>
+    </form>
+    <span class="total-badge">Total: ${total}</span>
+  </div>
+  <div class="card-body table-responsive">
+    <% if (items.length === 0) { %>
+      <div class="empty-state"><i class="fas fa-inbox"></i><p>Belum ada history</p></div>
+    <% } else { %>
+      <table class="data-table">
+        <thead><tr><th>Tipe</th><th>Total</th><th>Terdaftar</th><th>Tidak</th><th>User</th><th>Waktu</th><th>Export</th></tr></thead>
+        <tbody>
+        <% items.forEach(h => { %>
+          <tr>
+            <td><span class="badge badge-${h.type}">${h.type.toUpperCase()}</span></td>
+            <td>${h.numbers_count}</td>
+            <td>${h.registered_count || 0}</td>
+            <td>${h.not_registered_count || 0}</td>
+            <td>${h.username || '-'}</td>
+            <td class="time-cell">${new Date(h.created_at).toLocaleString('id-ID')}</td>
+            <td>
+              <% if (h.results_data) { %>
+                <a href="/checker/export/${h.id}/txt" class="btn btn-xs">TXT</a>
+                <a href="/checker/export/${h.id}/csv" class="btn btn-xs">CSV</a>
+                <a href="/checker/export/${h.id}/xlsx" class="btn btn-xs">XLSX</a>
+              <% } else { %>-<% } %>
+            </td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table>
+    <% } %>
+  </div>
+  <div class="card-footer pagination">
+    <% for (let p = 1; p <= totalPages; p++) { %>
+      <a href="?type=${selectedType}&page=${p}" class="page-btn ${p === currentPage ? 'active' : ''}">${p}</a>
+    <% } %>
+  </div>
+</div>
+`, activePage: 'history', title: title, user: user, success: success, error: error }) %>

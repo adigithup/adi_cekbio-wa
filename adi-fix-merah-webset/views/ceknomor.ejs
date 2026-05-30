@@ -1,0 +1,61 @@
+<%- include('layout', { body: `
+<div class="page-header">
+  <h2><i class="fas fa-phone-alt"></i> Cek Nomor Terdaftar</h2>
+</div>
+<div class="checker-layout">
+  <div class="card checker-form-card">
+    <div class="card-header">Input Nomor</div>
+    <div class="card-body">
+      <form method="POST" action="/checker/nomor" enctype="multipart/form-data">
+        <div class="form-group">
+          <label>Session WhatsApp</label>
+          <select name="session_id" required>
+            <option value="">-- Pilih Session --</option>
+            <% sessions.forEach(s => { %><option value="${s.id}">${s.name}</option><% }) %>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Input Nomor</label>
+          <textarea name="numbers_text" rows="10" placeholder="628123456789\n..."></textarea>
+        </div>
+        <div class="form-group">
+          <label>Upload File (TXT/CSV/XLSX)</label>
+          <input type="file" name="file" accept=".txt,.csv,.xlsx,.xls">
+        </div>
+        <button type="submit" class="btn btn-primary btn-full"><i class="fas fa-search"></i> Cek Nomor</button>
+      </form>
+    </div>
+  </div>
+  <% if (results) { %>
+  <div class="card results-card">
+    <div class="card-header"><i class="fas fa-list"></i> Hasil
+      <% if (typeof historyId !== 'undefined') { %>
+        <div class="export-btns">
+          <a href="/checker/export/${historyId}/txt" class="btn btn-sm">TXT</a>
+          <a href="/checker/export/${historyId}/csv" class="btn btn-sm">CSV</a>
+          <a href="/checker/export/${historyId}/xlsx" class="btn btn-sm">XLSX</a>
+        </div>
+      <% } %>
+    </div>
+    <div class="stats-summary">
+      <span class="stat-pill total">Total: ${stats.total}</span>
+      <span class="stat-pill registered">Terdaftar: ${stats.registered}</span>
+      <span class="stat-pill not-reg">Tidak: ${stats.notReg}</span>
+    </div>
+    <div class="card-body table-responsive">
+      <table class="data-table">
+        <thead><tr><th>No</th><th>Nomor</th><th>Status</th></tr></thead>
+        <tbody>
+        <% results.forEach((r,i) => { %>
+          <tr class="${r.registered ? '' : 'row-inactive'}">
+            <td>${i+1}</td><td class="mono">${r.number}</td>
+            <td><span class="badge ${r.registered ? 'badge-success' : 'badge-danger'}">${r.registered ? 'AKTIF' : 'TIDAK'}</span></td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <% } %>
+</div>
+`, activePage: 'ceknomor', title: title, user: user, success: success, error: error }) %>
